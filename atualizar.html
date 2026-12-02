@@ -3,51 +3,145 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Atualizar Registros</title>
+    <title>Alterar Registros</title>
     <link rel="stylesheet" href="crud.css">
 </head>
 <body>
 
     <div class="menu-cad">
 
-        <h1>Atualizar Registros</h1>
+        <h1>Alterar Registros</h1>
 
-        <form action="atualizar.php" method="POST">
+        <form id="formAlterar" action="crud_alter.php" method="POST">
 
-            <label>ID do registro:</label>
-            <input type="number" name="id_t" min="1" required>
+            <label>Código do registro:</label>
+            <input type="number" name="txtcodi" id="txtcodi" min="1" required>
 
-            <label>Novo nome:</label>
-            <input type="text" name="txtnome" maxlength="40" required>
+            <label>Nome:</label>
+            <input type="text" name="txtnome" id="txtnome" maxlength="40" disabled>
 
-            <label>Novo e-mail:</label>
-            <input type="email" name="txtemail" maxlength="40" required>
+            <label>E-mail:</label>
+            <input type="email" name="txtemai" id="txtemai" maxlength="40" disabled>
 
-            <label>Nova senha (opcional):</label>
-            <input type="password" name="txtsenha">
+            <label>Senha:</label>
+            <input type="password" name="txtsenh" id="txtsenh" maxlength="8" disabled>
 
             <label>Sexo:</label>
             <div class="radio-group">
                 <label>
-                    <input type="radio" name="txtsexo" value="F" required>
+                    <input type="radio" name="txtsexo" id="txtsexoF" value="F" disabled>
                     Feminino
                 </label>
+
                 <label>
-                    <input type="radio" name="txtsexo" value="M">
+                    <input type="radio" name="txtsexo" id="txtsexoM" value="M" disabled>
                     Masculino
                 </label>
             </div>
 
-            <label>Data de nascimento (opcional):</label>
-            <input type="date" name="txtdata">
+            <label>Nascimento:</label>
+            <input type="date" name="txtdtna" id="txtdtna" disabled>
 
-            <button type="submit">Atualizar</button>
+            <button type="submit" name="bt" id="bt" value="Consultar">
+                Consultar
+            </button>
 
             <a href="index.html">Voltar ao menu</a>
 
         </form>
 
+        <table id="tabelaDados">
+            <thead>
+                <tr>
+                    <th colspan="6">Dados Cadastrados</th>
+                </tr>
+                <tr>
+                    <th>Código</th>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Senha</th>
+                    <th>Sexo</th>
+                    <th>Nascimento</th>
+                </tr>
+            </thead>
+            <tbody id="corpoTabela"></tbody>
+        </table>
+
     </div>
+
+    <script>
+        fetch('listar_dados.php')
+            .then(res => res.json())
+            .then(dados => {
+                if (dados.length === 0) {
+                    alert('Não existem registros para serem alterados!!!');
+                    history.back();
+                    return;
+                }
+
+                const tbody = document.getElementById('corpoTabela');
+                dados.forEach(item => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${item.codi_t}</td>
+                            <td>${item.nome_t}</td>
+                            <td>${item.emai_t}</td>
+                            <td>${item.senh_t}</td>
+                            <td>${item.sexo_t}</td>
+                            <td>${item.dtna_t}</td>
+                        </tr>
+                    `;
+                });
+            });
+
+        document.getElementById('formAlterar').addEventListener('submit', function(e) {
+            const bt = document.getElementById('bt');
+
+            if (bt.value === 'Consultar') {
+                e.preventDefault();
+                const formData = new FormData(this);
+                formData.append('bt', 'Consultar');
+
+                fetch('crud_alter.php', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'encontrado') {
+                        const reg = data.registro;
+                        document.getElementById('txtcodi').value = reg.codi_t;
+
+                        document.getElementById('txtnome').disabled = false;
+                        document.getElementById('txtnome').value = reg.nome_t;
+
+                        document.getElementById('txtemai').disabled = false;
+                        document.getElementById('txtemai').value = reg.emai_t;
+
+                        document.getElementById('txtsenh').disabled = false;
+                        document.getElementById('txtsenh').value = reg.senh_t;
+
+                        document.getElementById('txtsexoF').disabled = false;
+                        document.getElementById('txtsexoM').disabled = false;
+                        if (reg.sexo_t === 'F') {
+                            document.getElementById('txtsexoF').checked = true;
+                        } else {
+                            document.getElementById('txtsexoM').checked = true;
+                        }
+
+                        document.getElementById('txtdtna').disabled = false;
+                        document.getElementById('txtdtna').value = reg.dtna_t;
+
+                        bt.value = 'Alterar';
+                        bt.innerText = 'Alterar';
+                    } else {
+                        alert('Código inexistente!!!');
+                        location.href = 'alterar.html';
+                    }
+                });
+            }
+        });
+    </script>
 
 </body>
 </html>

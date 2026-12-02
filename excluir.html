@@ -24,7 +24,50 @@
 
         </form>
 
+        <table id="tabelaDados">
+            <thead>
+                <tr>
+                    <th colspan="6">Dados Cadastrados</th>
+                </tr>
+                <tr>
+                    <th>Código</th>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Senha</th>
+                    <th>Sexo</th>
+                    <th>Nascimento</th>
+                </tr>
+            </thead>
+            <tbody id="corpoTabela"></tbody>
+        </table>
+
     </div>
+
+    <script>
+        fetch('listar_dados.php')
+            .then(res => res.json())
+            .then(dados => {
+                if (dados.length === 0) {
+                    alert('Não existem registros cadastrados!!!');
+                    history.back();
+                    return;
+                }
+
+                const tbody = document.getElementById('corpoTabela');
+                dados.forEach(item => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${item.codi_t}</td>
+                            <td>${item.nome_t}</td>
+                            <td>${item.emai_t}</td>
+                            <td>${item.senh_t}</td>
+                            <td>${item.sexo_t}</td>
+                            <td>${item.dtna_t}</td>
+                        </tr>
+                    `;
+                });
+            });
+    </script>
 
 </body>
 </html>

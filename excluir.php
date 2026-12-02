@@ -1,9 +1,7 @@
 <?php
-
 include 'conexao.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-
     $id = $_POST['id_t'];
 
     try {
@@ -13,7 +11,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         if ($excluir->rowCount() > 0) {
             echo "<script>
                 alert('Registro excluído com sucesso!');
-                location.href='listar.php';
+                location.href='excluir.html';
             </script>";
         } else {
             echo "<script>
@@ -26,3 +24,4 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         echo "Erro ao excluir: " . $e->getMessage();
     }
 }
+?>

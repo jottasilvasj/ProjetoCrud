@@ -1,50 +1,41 @@
 <?php
-
 include 'conexao.php';
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+if (isset($_POST['bt'])) {
+    $vcodi = $_POST['txtcodi'];
+    $vbt = $_POST['bt'];
 
-    $id    = $_POST['id_t'];
-    $nome  = $_POST['txtnome'];
-    $email = $_POST['txtemail'];
-    $senha = $_POST['txtsenha'];
-    $sexo  = $_POST['txtsexo'];
-    $data  = $_POST['txtdata'];
+    if ($vbt == 'Consultar') {
+        header('Content-Type: application/json');
 
-    try {
-        $campos  = ["nome_t = ?", "email_t = ?", "sexo_t = ?"];
-        $valores = [$nome, $email, $sexo];
+        $pesq = $cmd->prepare("SELECT * FROM tbteste WHERE codi_t = ?");
+        $pesq->execute([$vcodi]);
 
-        if (!empty($senha)) {
-            $campos[]  = "senha_t = ?";
-            $valores[] = password_hash($senha, PASSWORD_DEFAULT);
-        }
-
-        if (!empty($data)) {
-            $campos[]  = "dtna_t = ?";
-            $valores[] = $data;
-        }
-
-        $valores[] = $id;
-
-        $sql = "UPDATE tbteste SET " . implode(", ", $campos) . " WHERE codi_t = ?";
-
-        $atualizar = $cmd->prepare($sql);
-        $atualizar->execute($valores);
-
-        if ($atualizar->rowCount() > 0) {
-            echo "<script>
-                alert('Registro atualizado com sucesso!');
-                location.href='listar.php';
-            </script>";
+        if ($pesq->rowCount() > 0) {
+            $linha = $pesq->fetch(PDO::FETCH_ASSOC);
+            echo json_encode(['status' => 'encontrado', 'registro' => $linha]);
         } else {
-            echo "<script>
-                alert('ID inexistente.');
-                location.href='atualizar.html';
-            </script>";
+            echo json_encode(['status' => 'nao_encontrado']);
         }
+        exit;
+    } 
+    else if ($vbt == 'Alterar') {
+        $vnome = $_POST['txtnome'];
+        $vemai = $_POST['txtemai'];
+        $vsenh = $_POST['txtsenh'];
+        $vsexo = $_POST['txtsexo'];
+        $vdtna = $_POST['txtdtna'];
 
-    } catch (PDOException $e) {
-        echo "Erro ao atualizar: " . $e->getMessage();
+        $alter = $cmd->prepare(
+            "UPDATE tbteste SET nome_t = ?, emai_t = ?, senh_t = ?, sexo_t = ?, dtna_t = ? WHERE codi_t = ?"
+        );
+
+        $alter->execute([$vnome, $vemai, $vsenh, $vsexo, $vdtna, $vcodi]);
+
+        echo "<script>
+            alert('Registro alterado com sucesso!!!');
+            location.href='alterar.html';
+        </script>";
     }
 }
+?>
