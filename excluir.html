@@ -24,13 +24,13 @@
 
         </form>
 
-        <table id="tabelaDados">
+        <table border="1" cellpadding="8" width="100%">
             <thead>
                 <tr>
                     <th colspan="6">Dados Cadastrados</th>
                 </tr>
                 <tr>
-                    <th>Código</th>
+                    <th>ID</th>
                     <th>Nome</th>
                     <th>E-mail</th>
                     <th>Senha</th>
@@ -41,15 +41,23 @@
             <tbody id="corpoTabela"></tbody>
         </table>
 
+        <p id="msgVazio" style="display:none;">Nenhum registro encontrado.</p>
+
     </div>
 
     <script>
-        fetch('listar_dados.php')
+        function esc(valor) {
+            const d = document.createElement('div');
+            d.textContent = valor ?? '';
+            return d.innerHTML;
+        }
+
+        // Lista de registros (vem do listar.php)
+        fetch('listar.php')
             .then(res => res.json())
             .then(dados => {
                 if (dados.length === 0) {
-                    alert('Não existem registros cadastrados!!!');
-                    history.back();
+                    document.getElementById('msgVazio').style.display = 'block';
                     return;
                 }
 
@@ -57,12 +65,12 @@
                 dados.forEach(item => {
                     tbody.innerHTML += `
                         <tr>
-                            <td>${item.codi_t}</td>
-                            <td>${item.nome_t}</td>
-                            <td>${item.emai_t}</td>
-                            <td>${item.senh_t}</td>
-                            <td>${item.sexo_t}</td>
-                            <td>${item.dtna_t}</td>
+                            <td>${esc(item.codi_t)}</td>
+                            <td>${esc(item.nome_t)}</td>
+                            <td>${esc(item.email_t)}</td>
+                            <td>${esc(item.senha_t)}</td>
+                            <td>${esc(item.sexo_t)}</td>
+                            <td>${esc(item.dtna_t)}</td>
                         </tr>
                     `;
                 });

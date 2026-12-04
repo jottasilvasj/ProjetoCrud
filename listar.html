@@ -1,64 +1,76 @@
-
-<?php
-
-include 'conexao.php';
-
-$consulta = $cmd->prepare("SELECT * FROM tbteste ORDER BY id_t DESC");
-$consulta->execute();
-
-$registros = $consulta->fetchAll(PDO::FETCH_ASSOC);
-
-function limpar($valor) {
-    return htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8');
-}
-
-?>
-
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Listar Registros</title>
     <link rel="stylesheet" href="crud.css">
 </head>
-
 <body>
 
-<div class="menu-cad">
+    <div class="menu-cad">
 
-    <h1>Registros Cadastrados</h1>
+        <h1>Registros Cadastrados</h1>
 
-    <table border="1" cellpadding="8" width="100%">
+        <table border="1" cellpadding="8" width="100%">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Senha</th>
+                    <th>Sexo</th>
+                    <th>Nascimento</th>
+                </tr>
+            </thead>
+            <tbody id="corpoTabela"></tbody>
+        </table>
 
-        <tr>
-            <th>ID</th>
-            <th>Nome</th>
-            <th>E-mail</th>
-            <th>Sexo</th>
-            <th>Nascimento</th>
-        </tr>
+        <p id="msgVazio" style="display:none;">Nenhum registro encontrado.</p>
+        <p id="msgErro" style="display:none; color:#7c0000; font-weight:bold;"></p>
 
-        <?php foreach ($registros as $linha) { ?>
+        <a href="index.html">Voltar ao menu</a>
 
-        <tr>
-            <td><?= limpar($linha['id_t']) ?></td>
-            <td><?= limpar($linha['nome_t']) ?></td>
-            <td><?= limpar($linha['email_t']) ?></td>
-            <td><?= limpar($linha['sexo_t']) ?></td>
-            <td><?= limpar($linha['dtna']) ?></td>
-        </tr>
+    </div>
 
-        <?php } ?>
+    <script>
+        function esc(valor) {
+            const d = document.createElement('div');
+            d.textContent = valor ?? '';
+            return d.innerHTML;
+        }
 
-    </table>
+        fetch('listar.php')
+            .then(res => {
+                if (!res.ok) throw new Error('listar.php retornou erro ' + res.status);
+                return res.json();
+            })
+            .then(dados => {
+                if (dados.length === 0) {
+                    document.getElementById('msgVazio').style.display = 'block';
+                    return;
+                }
 
-    <?php if (empty($registros)) { ?>
-        <p>Nenhum registro encontrado.</p>
-    <?php } ?>
-
-    <a href="index.html">Voltar ao menu</a>
-
-</div>
+                const tbody = document.getElementById('corpoTabela');
+                dados.forEach(item => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${esc(item.codi_t)}</td>
+                            <td>${esc(item.nome_t)}</td>
+                            <td>${esc(item.email_t)}</td>
+                            <td>${esc(item.senha_t)}</td>
+                            <td>${esc(item.sexo_t)}</td>
+                            <td>${esc(item.dtna_t)}</td>
+                        </tr>
+                    `;
+                });
+            })
+            .catch(err => {
+                const el = document.getElementById('msgErro');
+                el.textContent = err.message + ' (abra por http://localhost/ProjetoCrud/listar.html)';
+                el.style.display = 'block';
+            });
+    </script>
 
 </body>
 </html>

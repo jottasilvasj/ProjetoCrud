@@ -12,19 +12,19 @@
 
         <h1>Alterar Registros</h1>
 
-        <form id="formAlterar" action="crud_alter.php" method="POST">
+        <form id="formAlterar" action="atualizar.php" method="POST">
 
             <label>Código do registro:</label>
             <input type="number" name="txtcodi" id="txtcodi" min="1" required>
 
             <label>Nome:</label>
-            <input type="text" name="txtnome" id="txtnome" maxlength="40" disabled>
+            <input type="text" name="txtnome" id="txtnome" maxlength="40" disabled required>
 
             <label>E-mail:</label>
-            <input type="email" name="txtemai" id="txtemai" maxlength="40" disabled>
+            <input type="email" name="txtemail" id="txtemail" maxlength="40" disabled required>
 
             <label>Senha:</label>
-            <input type="password" name="txtsenh" id="txtsenh" maxlength="8" disabled>
+            <input type="text" name="txtsenha" id="txtsenha" maxlength="255" disabled required>
 
             <label>Sexo:</label>
             <div class="radio-group">
@@ -50,13 +50,13 @@
 
         </form>
 
-        <table id="tabelaDados">
+        <table border="1" cellpadding="8" width="100%">
             <thead>
                 <tr>
                     <th colspan="6">Dados Cadastrados</th>
                 </tr>
                 <tr>
-                    <th>Código</th>
+                    <th>ID</th>
                     <th>Nome</th>
                     <th>E-mail</th>
                     <th>Senha</th>
@@ -67,15 +67,23 @@
             <tbody id="corpoTabela"></tbody>
         </table>
 
+        <p id="msgVazio" style="display:none;">Nenhum registro encontrado.</p>
+
     </div>
 
     <script>
-        fetch('listar_dados.php')
+        function esc(valor) {
+            const d = document.createElement('div');
+            d.textContent = valor ?? '';
+            return d.innerHTML;
+        }
+
+        // Lista de registros (vem do listar.php)
+        fetch('listar.php')
             .then(res => res.json())
             .then(dados => {
                 if (dados.length === 0) {
-                    alert('Não existem registros para serem alterados!!!');
-                    history.back();
+                    document.getElementById('msgVazio').style.display = 'block';
                     return;
                 }
 
@@ -83,62 +91,63 @@
                 dados.forEach(item => {
                     tbody.innerHTML += `
                         <tr>
-                            <td>${item.codi_t}</td>
-                            <td>${item.nome_t}</td>
-                            <td>${item.emai_t}</td>
-                            <td>${item.senh_t}</td>
-                            <td>${item.sexo_t}</td>
-                            <td>${item.dtna_t}</td>
+                            <td>${esc(item.codi_t)}</td>
+                            <td>${esc(item.nome_t)}</td>
+                            <td>${esc(item.email_t)}</td>
+                            <td>${esc(item.senha_t)}</td>
+                            <td>${esc(item.sexo_t)}</td>
+                            <td>${esc(item.dtna_t)}</td>
                         </tr>
                     `;
                 });
             });
 
-        document.getElementById('formAlterar').addEventListener('submit', function(e) {
+        // Consultar -> libera os campos -> Alterar
+        document.getElementById('formAlterar').addEventListener('submit', function (e) {
             const bt = document.getElementById('bt');
 
             if (bt.value === 'Consultar') {
                 e.preventDefault();
-                const formData = new FormData(this);
+
+                const formData = new FormData();
+                formData.append('txtcodi', document.getElementById('txtcodi').value);
                 formData.append('bt', 'Consultar');
 
-                fetch('crud_alter.php', {
-                    method: 'POST',
-                    body: formData
-                })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.status === 'encontrado') {
-                        const reg = data.registro;
-                        document.getElementById('txtcodi').value = reg.codi_t;
+                fetch('atualizar.php', { method: 'POST', body: formData })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.status === 'encontrado') {
+                            const reg = data.registro;
 
-                        document.getElementById('txtnome').disabled = false;
-                        document.getElementById('txtnome').value = reg.nome_t;
+                            document.getElementById('txtcodi').readOnly = true;
 
-                        document.getElementById('txtemai').disabled = false;
-                        document.getElementById('txtemai').value = reg.emai_t;
+                            document.getElementById('txtnome').disabled = false;
+                            document.getElementById('txtnome').value = reg.nome_t;
 
-                        document.getElementById('txtsenh').disabled = false;
-                        document.getElementById('txtsenh').value = reg.senh_t;
+                            document.getElementById('txtemail').disabled = false;
+                            document.getElementById('txtemail').value = reg.email_t;
 
-                        document.getElementById('txtsexoF').disabled = false;
-                        document.getElementById('txtsexoM').disabled = false;
-                        if (reg.sexo_t === 'F') {
-                            document.getElementById('txtsexoF').checked = true;
+                            document.getElementById('txtsenha').disabled = false;
+                            document.getElementById('txtsenha').value = reg.senha_t;
+
+                            document.getElementById('txtsexoF').disabled = false;
+                            document.getElementById('txtsexoM').disabled = false;
+                            if (reg.sexo_t === 'F') {
+                                document.getElementById('txtsexoF').checked = true;
+                            } else {
+                                document.getElementById('txtsexoM').checked = true;
+                            }
+
+                            document.getElementById('txtdtna').disabled = false;
+                            document.getElementById('txtdtna').value = reg.dtna_t ?? '';
+
+                            bt.value = 'Alterar';
+                            bt.innerText = 'Alterar';
                         } else {
-                            document.getElementById('txtsexoM').checked = true;
+                            alert('Código inexistente!!!');
+                            location.href = 'atualizar.html';
                         }
-
-                        document.getElementById('txtdtna').disabled = false;
-                        document.getElementById('txtdtna').value = reg.dtna_t;
-
-                        bt.value = 'Alterar';
-                        bt.innerText = 'Alterar';
-                    } else {
-                        alert('Código inexistente!!!');
-                        location.href = 'alterar.html';
-                    }
-                });
+                    });
             }
         });
     </script>

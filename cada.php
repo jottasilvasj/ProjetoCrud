@@ -6,7 +6,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     $vnome  = $_POST['txtnome'];
     $vemail = $_POST['txtemail'];
-    $vsenha = password_hash($_POST['txtsenha'], PASSWORD_DEFAULT);
+    $vsenha = $_POST['txtsenha'];
     $vsexo  = $_POST['txtsexo'];
     $vdata  = $_POST['txtdata'] ?: null;
 
@@ -20,10 +20,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         echo "<script>
             alert('Cadastro realizado com sucesso!');
-            location.href='listar.php';
+            location.href='listar.html';
         </script>";
 
     } catch (PDOException $e) {
         echo "Erro ao cadastrar: " . $e->getMessage();
     }
 }
+?>
