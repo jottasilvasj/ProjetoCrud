@@ -1,5 +1,6 @@
-
-CREATE DATABASE IF NOT EXISTS dbteste;
+CREATE DATABASE IF NOT EXISTS dbteste
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
 
 USE dbteste;
 
@@ -10,12 +11,4 @@ CREATE TABLE IF NOT EXISTS tbteste (
     senha_t VARCHAR(255) NOT NULL,
     sexo_t CHAR(1) NOT NULL,
     dtna_t DATE NULL
-);
-
--- 4. Consultar a estrutura da tabela
-	
-
--- 5. Consultar os registros
-SELECT * FROM tbteste;
-
-DROP DATABASE dbteste;
+) ENGINE=InnoDB;

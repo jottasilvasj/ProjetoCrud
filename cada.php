@@ -1,14 +1,12 @@
 <?php
-
 include 'conexao.php';
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-
-    $vnome  = $_POST['txtnome'];
-    $vemail = $_POST['txtemail'];
-    $vsenha = $_POST['txtsenha'];
-    $vsexo  = $_POST['txtsexo'];
-    $vdata  = $_POST['txtdata'] ?: null;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $vnome = trim($_POST['txtnome'] ?? '');
+    $vemail = trim($_POST['txtemail'] ?? '');
+    $vsenha = trim($_POST['txtsenha'] ?? '');
+    $vsexo = $_POST['txtsexo'] ?? '';
+    $vdata = $_POST['txtdata'] ?: null;
 
     try {
         $cadastrar = $cmd->prepare(
@@ -24,7 +22,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </script>";
 
     } catch (PDOException $e) {
-        echo "Erro ao cadastrar: " . $e->getMessage();
+        echo "Erro ao cadastrar: " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
     }
 }
 ?>
