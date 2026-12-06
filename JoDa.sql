@@ -1,4 +1,3 @@
-
 CREATE DATABASE IF NOT EXISTS dbteste;
 
 USE dbteste;
@@ -12,10 +11,7 @@ CREATE TABLE IF NOT EXISTS tbteste (
     dtna_t DATE NULL
 );
 
--- 4. Consultar a estrutura da tabela
-	
-
--- 5. Consultar os registros
+-- 4. Consultar os registros
 SELECT * FROM tbteste;
 
 DROP DATABASE dbteste;
