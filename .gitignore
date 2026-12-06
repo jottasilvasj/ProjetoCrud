@@ -1,0 +1,21 @@
+# Arquivos locais do VS Code
+.vscode/
+
+# Ambientes e configurações locais
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Arquivos temporários
+*.tmp
+*.bak
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# PHP
+vendor/

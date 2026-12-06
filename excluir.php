@@ -1,8 +1,8 @@
 <?php
 include 'conexao.php';
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $id = $_POST['id_t'];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $id = filter_input(INPUT_POST, 'id_t', FILTER_VALIDATE_INT);
 
     try {
         $excluir = $cmd->prepare("DELETE FROM tbteste WHERE codi_t = ?");
@@ -21,7 +21,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
     } catch (PDOException $e) {
-        echo "Erro ao excluir: " . $e->getMessage();
+        echo "Erro ao excluir: " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
     }
 }
 ?>
